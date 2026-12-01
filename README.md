@@ -1,50 +1,90 @@
-# Welcome to your Expo app 👋
+# Intelligent Smart Helmet — Mobile Companion App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+This repository contains an **Expo / React Native companion-app prototype** for an IoT smart-helmet project. The app is designed to connect to a helmet device over Bluetooth Low Energy (BLE), display its reported safety state, and prepare an emergency SMS with the phone's current location.
 
-## Get started
+> **Scope:** This repository contains the mobile app code. It does not contain the ESP32 firmware or circuit design. The helmet hardware must expose the BLE service and characteristic configured in the app.
 
-1. Install dependencies
+## App Features
 
-   ```bash
-   npm install
-   ```
+- Scan for BLE peripherals whose device name contains `SmartHelmet`.
+- Connect to the helmet and monitor a BLE characteristic.
+- Display the received status when it is `safe`, `alcohol`, or `accident`.
+- Trigger an emergency SMS flow manually.
+- Trigger the accident alert flow when the monitored BLE status changes to `accident`.
+- Request location permission and include a Google Maps location link in the SMS message when location access is available.
+- Provide local Safe / Alcohol / Accident simulator controls for UI-flow testing.
 
-2. Start the app
+## Technology Stack
 
-   ```bash
-   npx expo start
-   ```
+- React Native
+- Expo SDK 54
+- TypeScript
+- Expo Router
+- `react-native-ble-plx` for Bluetooth Low Energy
+- `expo-location` for location access
+- `expo-sms` for the SMS composer
 
-In the output, you'll find options to open the app in a
+## BLE Integration Contract
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+The current app uses the following values in `app/(tabs)/index.tsx`:
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- Device name filter: `SmartHelmet`
+- Service UUID: `4fafc201-1fb5-459e-8fcc-c5c9c331914b`
+- Characteristic UUID: `beb5483e-36e1-4688-b7f5-ea07361b26a8`
+- Expected characteristic payload: UTF-8 text encoded as Base64, with a value of `safe`, `alcohol`, or `accident`
 
-## Get a fresh project
+The helmet firmware must use a matching BLE service, characteristic and message format for a real connection.
 
-When you're ready, run:
+## Configure Before Testing
 
-```bash
-npm run reset-project
+The emergency contact in the home screen is currently a placeholder:
+
+```ts
+const EMERGENCY_CONTACT = '+1234567890';
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Replace it with an intended test contact before testing the SMS flow. Do not use the placeholder number for real emergency notifications.
 
-## Learn more
+## Run Locally
 
-To learn more about developing your project with Expo, look at the following resources:
+### Prerequisites
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+- Node.js and npm
+- Android device or emulator for BLE testing
+- A development build configured for the required native BLE package
 
-## Join the community
+### 1. Clone the repository
 
-Join our community of developers creating universal apps.
+```bash
+git clone https://github.com/chanakya9182/smart-helmet-app.git
+cd smart-helmet-app
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Start Expo
+
+```bash
+npx expo start
+```
+
+Use a development build for native Bluetooth functionality. BLE behavior should be tested on a compatible physical device with the helmet hardware powered on and advertising.
+
+## Important Limitations
+
+- The BLE UUIDs and message format must match the firmware on the helmet.
+- The app's simulator buttons change the app's displayed state; they do not simulate physical sensor readings.
+- The current emergency contact is a placeholder and must be configured.
+- Location and SMS operations require device permissions and OS support.
+- The Explore tab still contains Expo starter-template content.
+
+## Author
+
+**Chanakya Srinivas**
+
+- GitHub: [@chanakya9182](https://github.com/chanakya9182)
+- LinkedIn: [chanakya9182](https://www.linkedin.com/in/chanakya9182)
